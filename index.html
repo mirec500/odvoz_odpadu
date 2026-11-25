@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f43">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Najbližšie odvozové dni OLO Bratislava podľa evidenčného čísla">
+<title>Odvoz odpadu</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --bg: #f4f3ef; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --faint: #9a9993; --line: #e4e2dc;
+  --accent: #1f6f43; --danger: #b42318; --warn-bg: #fdf1d8; --warn-ink: #7a4b00;
+  --mixed: #5f5e5a; --mixed-bg: #ecebe6; --mixed-ink: #3a3a37;
+  --kitchen: #8a4a25; --kitchen-bg: #f6e6dc; --kitchen-ink: #5e2f14;
+  --organic: #3b7a17; --organic-bg: #e5f0d8; --organic-ink: #27500a;
+  --plastic: #e0a000; --plastic-bg: #fcefc7; --plastic-ink: #5f4300;
+  --paper: #1c64b0; --paper-bg: #e2eefa; --paper-ink: #0c447c;
+  --glass: #0f7a5f; --glass-bg: #dcf2ea; --glass-ink: #085041;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --card: #232321; --ink: #ecebe6; --muted: #a8a69f; --faint: #7d7b75; --line: #34332f;
+    --accent: #6fcf97; --danger: #ff8a7a; --warn-bg: #3d2f12; --warn-ink: #f3c86b;
+    --mixed: #b4b2a9; --mixed-bg: #3a3936; --mixed-ink: #e4e2da;
+    --kitchen: #d9895a; --kitchen-bg: #4a2c1b; --kitchen-ink: #f6d2bc;
+    --organic: #8cc95a; --organic-bg: #2a3d1a; --organic-ink: #d2ecb9;
+    --plastic: #f0b93a; --plastic-bg: #45360d; --plastic-ink: #fbe3a6;
+    --paper: #6aa8ec; --paper-bg: #15324f; --paper-ink: #cfe3f8;
+    --glass: #4cc7a2; --glass-bg: #133c32; --glass-ink: #c4efe1;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px);
+  -webkit-tap-highlight-color: transparent;
+}
+main { max-width: 480px; margin: 0 auto; }
+header { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+header .t { flex: 1; min-width: 0; }
+h1 { font-size: 21px; font-weight: 600; margin: 0; }
+.sub { color: var(--muted); font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
+.iconbtn { border: 0; background: transparent; color: var(--muted); width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; cursor: pointer; }
+.iconbtn:active { background: var(--line); }
+.iconbtn svg { width: 22px; height: 22px; }
+.spin svg { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--line); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+.seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; padding: 7px 0; border-radius: 8px; cursor: pointer; }
+.seg button.on { background: var(--card); color: var(--ink); font-weight: 600; }
+.card { background: var(--card); border-radius: 14px; padding: 4px 14px; }
+.warn { display: block; background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 9px 12px; font-size: 13px; margin-bottom: 12px; text-decoration: none; }
+.warn b { display: block; font-weight: 600; }
+.addr { font-size: 13px; color: var(--muted); margin: 14px 2px 6px; }
+.row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.row:first-child, .day:first-child { border-top: 0; }
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.nm { font-size: 15px; font-weight: 500; }
+.nx { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.when { text-align: right; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.rel { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.rel.soon { color: var(--danger); font-weight: 600; }
+.day { padding: 12px 0; border-top: 1px solid var(--line); }
+.dh { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 600; }
+.dh .rel { display: inline; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.pill { font-size: 13px; padding: 3px 10px; border-radius: 12px; }
+.none { color: var(--muted); font-size: 13px; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--faint); font-size: 12px; margin-top: 12px; padding: 0 2px; }
+.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .btn.primary { color: #10261a; } }
+.btn svg { width: 18px; height: 18px; }
+.msg { background: var(--card); border-radius: 14px; padding: 18px 16px; }
+.msg p { margin: 0 0 12px; }
+.msg .err { color: var(--danger); }
+label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+input { width: 100%; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); margin-bottom: 6px; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+.stale { color: var(--warn-ink); background: var(--warn-bg); border-radius: 10px; padding: 7px 12px; font-size: 12.5px; margin-bottom: 12px; }
+.c-mixed { --c: var(--mixed); --cb: var(--mixed-bg); --ci: var(--mixed-ink); }
+.c-kitchen { --c: var(--kitchen); --cb: var(--kitchen-bg); --ci: var(--kitchen-ink); }
+.c-organic { --c: var(--organic); --cb: var(--organic-bg); --ci: var(--organic-ink); }
+.c-plastic { --c: var(--plastic); --cb: var(--plastic-bg); --ci: var(--plastic-ink); }
+.c-paper { --c: var(--paper); --cb: var(--paper-bg); --ci: var(--paper-ink); }
+.c-glass { --c: var(--glass); --cb: var(--glass-bg); --ci: var(--glass-ink); }
+.dot { background: var(--c, var(--faint)); }
+.pill { background: var(--cb, var(--line)); color: var(--ci, var(--ink)); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="t">
+      <h1>Odvoz odpadu</h1>
+      <div class="sub" id="sub">OLO Bratislava</div>
+    </div>
+    <button class="iconbtn" id="btnRefresh" aria-label="Obnoviť" title="Obnoviť">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0-15.5-2m-.5-4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg>
+    </button>
+    <button class="iconbtn" id="btnSettings" aria-label="Zmeniť evidenčné číslo" title="Zmeniť evidenčné číslo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+  <div id="app"></div>
+</main>
+
+<script>
+'use strict';
+const GRAPHQL_URL = 'https://olo-strapi.bratislava.sk/graphql';
+const LS_REG = 'olo.reg', LS_VIEW = 'olo.view', LS_DATA = 'olo.data';
+const DAY = 86400000;
+
+const Q_SECTION = `query PickupDaysSection($slug: String!) {
+  pages(filters: { slug: { eq: $slug } }, locale: "sk") {
+    data { attributes { sections { __typename
+      ... on ComponentSectionsPickupDays { containerVolumeKeywordForGarbageBags dataUpdatedAt wasteTypes { wasteType wasteTitle iconType } }
+    } } }
+  }
+}`;
+const Q_PICKUPS = `query PickupDaysByRegistrationNumber($registrationNumber: String!) {
+  pickupDays(filters: { registrationNumber: { eq: $registrationNumber } }) {
+    data { id attributes { registrationNumber address containerVolume frequency wasteType frequencySeason } }
+  }
+}`;
+const Q_ARTICLES = `query PickupDaysChangeArticles($locale: I18NLocaleCode!) {
+  articles(filters: { isCurrentChangeInPickupDays: { eq: true } }, sort: "addedAt:desc", pagination: { limit: -1 }, locale: $locale) {
+    data { attributes { slug title } }
+  }
+}`;
+
+/* krátke názvy do štítkov v zobrazení podľa dní */
+const SHORT = { mixed: 'Zmesový', kitchen: 'Kuchynský bio', organic: 'Záhradný bio', plastic: 'Plasty', paper: 'Papier', glass: 'Sklo' };
+const DNI = ['nedeľa', 'pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota'];
+const DNI_KR = ['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'];
+const MESIACE = ['januára', 'februára', 'marca', 'apríla', 'mája', 'júna', 'júla', 'augusta', 'septembra', 'októbra', 'novembra', 'decembra'];
+
+const ls = {
+  get(k, d = null) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* bez úložiska */ } },
+};
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ------------------------------------------------------------------ dátumy (UTC polnoc = kalendárny deň) */
+const D = (y, m, d) => new Date(Date.UTC(y, m, d));
+const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+function addYears(d, n) {
+  const r = D(d.getUTCFullYear() + n, d.getUTCMonth(), d.getUTCDate());
+  return r.getUTCMonth() === d.getUTCMonth() ? r : D(d.getUTCFullYear() + n, d.getUTCMonth(), 28);
+}
+function today() { const n = new Date(); return D(n.getFullYear(), n.getMonth(), n.getDate()); }
+function weekOneMonday(year) { const j4 = D(year, 0, 4); return addDays(j4, -((j4.getUTCDay() + 6) % 7)); }
+function isoWeek(d) {
+  const thu = addDays(d, 3 - ((d.getUTCDay() + 6) % 7));  // štvrtok toho istého týždňa určuje ISO rok
+  return 1 + Math.floor((thu - weekOneMonday(thu.getUTCFullYear())) / (7 * DAY));
+}
+
+/* ------------------------------------------------------------------ výpočet odvozov (rovnako ako olo.sk)
+   frequency: 4-týždňový cyklus zarovnaný na ISO týždne 1, 5, 9, …; položka = týždeň, číslice = dni (1 = po … 7 = ne),
+   „-“ = bez odvozu, dvojtýždenný zápis [a,b] platí ako [a,b,a,b]; viac frekvencií oddelených „;“ patrí k sezónam */
+function parseFrequencies(freq, seasonCount) {
+  let items = freq.split(';').map((f) => f.trim().replace(/[[\]]/g, '').trim())
+    .map((f) => (f.split(',').length === 2 ? `${f},${f}` : f));
+  if (seasonCount <= 1 && items.length > 1) {
+    const cols = items.map((i) => i.split(','));
+    const n = Math.max(...cols.map((c) => c.length));
+    const merged = [];
+    for (let w = 0; w < n; w++) merged.push([...new Set(cols.map((c) => c[w] || '').join(''))].filter((ch) => ch !== '-').sort().join(''));
+    items = [merged.join(',')];
+  }
+  return items;
+}
+function parseSeasons(seasons, ref) {
+  const y = ref.getUTCFullYear();
+  return seasons.map((s) => {
+    const [a, b] = s.split('-').map((x) => x.trim());
+    const [d1, m1] = a.split('/').map(Number), [d2, m2] = b.split('/').map(Number);
+    let u = D(y, m1 - 1, d1), c = D(y, m2 - 1, d2);
+    if (u > c) { if (ref >= addYears(u, -1) && ref <= c) u = addYears(u, -1); else c = addYears(c, 1); }
+    return [u, c];
+  });
+}
+function datesInBlock(blockStart, freq) {
+  const out = [];
+  freq.split(',').map((x) => x.trim()).forEach((days, w) => {
+    const ws = addDays(blockStart, 7 * w);
+    for (const ch of new Set(days)) if (/^\d$/.test(ch)) out.push(addDays(ws, Number(ch) - 1));
+  });
+  return out;
+}
+function pickupDates(start, end, season, freq) {
+  const seasons = season ? season.split(',').map((s) => s.trim()) : [];
+  const freqs = parseFrequencies(freq, seasons.length);
+  const out = [];
+  for (let block = start; block < end; block = addDays(block, 28)) {
+    const parsed = parseSeasons(seasons, block);
+    if (!parsed.length && freqs.length === 1) out.push(...datesInBlock(block, freqs[0]));
+    else if (parsed.length === freqs.length) {
+      const blockEnd = addDays(block, 27);
+      parsed.forEach(([s, e], i) => {
+        if (s < blockEnd && block < e) out.push(...datesInBlock(block, freqs[i]).filter((d) => d >= s && d <= e));
+      });
+    }
+  }
+  return out.filter((d) => d >= start && d <= end);
+}
+function nextPickups(rec, t0) {
+  const end = D(t0.getUTCFullYear(), 11, 31);  // stránka OLO počíta len do konca roka
+  const wk = isoWeek(t0);
+  const blockStart = addDays(weekOneMonday(t0.getUTCFullYear()), 7 * (wk - ((wk - 1) % 4) - 1));
+  const nextYear = weekOneMonday(t0.getUTCFullYear() + 1);
+  const fs = rec.frequencySeason || '', fr = rec.frequency || '';
+  const all = [...pickupDates(blockStart, addDays(nextYear, -1), fs, fr), ...pickupDates(nextYear, end, fs, fr)];
+  const uniq = new Map(all.filter((d) => d >= t0 && d <= end).map((d) => [d.getTime(), d]));
+  return [...uniq.values()].sort((a, b) => a - b);
+}
+
+/* ------------------------------------------------------------------ dáta */
+async function gql(query, variables) {
+  const r = await fetch(GRAPHQL_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/graphql-response+json, application/json' },
+    body: JSON.stringify({ query, variables }),
+  });
+  const js = await r.json().catch(() => null);
+  if (!js) throw new Error(`Server odpovedal ${r.status}.`);
+  if (js.errors && js.errors.length) throw new Error(js.errors.map((e) => e.message).join('; '));
+  return js.data;
+}
+async function load(reg) {
+  const [sec, pick, art] = await Promise.all([
+    gql(Q_SECTION, { slug: 'zistite-si-svoj-odvozovy-den' }),
+    gql(Q_PICKUPS, { registrationNumber: reg }),
+    gql(Q_ARTICLES, { locale: 'sk' }).catch(() => ({ articles: { data: [] } })),
+  ]);
+  const section = sec.pages.data[0].attributes.sections.find((s) => s.__typename === 'ComponentSectionsPickupDays');
+  return {
+    reg, fetchedAt: Date.now(), section,
+    records: pick.pickupDays.data.map((x) => x.attributes),
+    articles: art.articles.data.map((x) => x.attributes),
+  };
+}
+
+/* z uložených surových dát vypočíta termíny pre dnešok – funguje aj offline */
+function build(data) {
+  const t0 = today();
+  const types = new Map(data.section.wasteTypes.map((w) => [w.wasteType.trim(), w]));
+  const order = [...types.keys()];
+  const byAddr = new Map();
+  for (const r of data.records) {
+    if (!types.has(r.wasteType)) continue;
+    const bag = r.containerVolume === data.section.containerVolumeKeywordForGarbageBags;
+    const key = r.wasteType + (bag ? '|bag' : '');
+    const groups = byAddr.get(r.address) || new Map();
+    byAddr.set(r.address, groups);
+    const g = groups.get(key) || { type: types.get(r.wasteType), bag, dates: new Map() };
+    groups.set(key, g);
+    for (const d of nextPickups(r, t0)) g.dates.set(d.getTime(), d);
+  }
+  return [...byAddr.entries()].sort(([a], [b]) => a.localeCompare(b, 'sk')).map(([address, groups]) => ({
+    address,
+    items: [...groups.values()].sort((a, b) => order.indexOf(a.type.wasteType) - order.indexOf(b.type.wasteType))
+      .map((g) => ({ ...g, dates: [...g.dates.values()].sort((a, b) => a - b) })),
+  }));
+}
+
+/* ------------------------------------------------------------------ formátovanie */
+const fmtLong = (d) => `${DNI[d.getUTCDay()]} ${d.getUTCDate()}. ${d.getUTCMonth() + 1}.`;
+const fmtShort = (d) => `${DNI_KR[d.getUTCDay()]} ${d.getUTCDate()}. ${d.getUTCMonth() + 1}.`;
+const fmtDM = (d) => `${d.getUTCDate()}. ${d.getUTCMonth() + 1}.`;
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function rel(d) {
+  const n = Math.round((d - today()) / DAY);
+  if (n === 0) return { text: 'dnes', soon: true };
+  if (n === 1) return { text: 'zajtra', soon: true };
+  return { text: `o ${n} ${n <= 4 ? 'dni' : 'dní'}`, soon: false };
+}
+function fmtTime(ts) {
+  const d = new Date(ts);
+  const same = d.toDateString() === new Date().toDateString();
+  const hm = d.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+  return same ? `dnes ${hm}` : `${d.getDate()}. ${d.getMonth() + 1}. ${hm}`;
+}
+const title = (it) => it.type.wasteTitle + (it.bag ? ' (vrecia)' : '');
+const shortTitle = (it) => SHORT[it.type.iconType] || it.type.wasteTitle;
+const cls = (it) => 'c-' + (it.type.iconType || 'none');
+
+/* ------------------------------------------------------------------ zobrazenie */
+const app = document.getElementById('app');
+const sub = document.getElementById('sub');
+const btnRefresh = document.getElementById('btnRefresh');
+let state = { data: ls.get(LS_DATA), error: null, loading: false };
+
+function viewByType(groups) {
+  return groups.map((g) => `
+    ${groups.length > 1 ? `<div class="addr">${esc(g.address)}</div>` : ''}
+    <div class="card">${g.items.map((it) => {
+      const [first, ...rest] = it.dates;
+      if (!first) return `<div class="row ${cls(it)}"><span class="dot"></span><div><div class="nm">${esc(title(it))}</div></div><div class="none">do konca roka už nie</div></div>`;
+      const r = rel(first);
+      const next = rest.slice(0, 2).map(fmtDM).join(', ');
+      return `<div class="row ${cls(it)}"><span class="dot"></span>
+        <div><div class="nm">${esc(title(it))}</div>${next ? `<div class="nx">ďalej ${next}</div>` : ''}</div>
+        <div class="when">${fmtShort(first)}<span class="rel${r.soon ? ' soon' : ''}">${r.text}</span></div></div>`;
+    }).join('')}</div>`).join('');
+}
+
+function viewByDay(groups, limit = 7) {
+  return groups.map((g) => {
+    const days = new Map();
+    for (const it of g.items) for (const d of it.dates) {
+      const k = d.getTime();
+      if (!days.has(k)) days.set(k, { d, items: [] });
+      days.get(k).items.push(it);
+    }
+    const list = [...days.values()].sort((a, b) => a.d - b.d).slice(0, limit);
+    return `${groups.length > 1 ? `<div class="addr">${esc(g.address)}</div>` : ''}
+      <div class="card">${list.length ? list.map(({ d, items }) => {
+        const r = rel(d);
+        const head = r.soon ? `${cap(r.text)} · ${fmtLong(d)}` : cap(fmtLong(d));
+        return `<div class="day"><div class="dh"><span>${head}</span>${r.soon ? '' : `<span class="rel">${r.text}</span>`}</div>
+          <div class="pills">${items.map((it) => `<span class="pill ${cls(it)}">${esc(shortTitle(it))}${it.bag ? ' · vrecia' : ''}</span>`).join('')}</div></div>`;
+      }).join('') : '<div class="day none">Do konca roka už žiadny odvoz.</div>'}</div>`;
+  }).join('');
+}
+
+function render() {
+  const reg = ls.get(LS_REG);
+  if (!reg) { renderSetup(); return; }
+  btnRefresh.classList.toggle('spin', state.loading);
+  const data = state.data && state.data.reg === reg ? state.data : null;
+  if (!data) {
+    sub.textContent = `Evidenčné číslo ${reg}`;
+    app.innerHTML = state.error
+      ? `<div class="msg"><p class="err">Údaje sa nepodarilo načítať: ${esc(state.error)}</p><button class="btn" onclick="refresh()">Skúsiť znova</button></div>`
+      : '<div class="msg"><p>Načítavam…</p></div>';
+    return;
+  }
+  const groups = build(data);
+  if (!groups.length) {
+    sub.textContent = `Evidenčné číslo ${reg}`;
+    app.innerHTML = `<div class="msg"><p>Pre evidenčné číslo <b>${esc(reg)}</b> sa nenašli žiadne odvozy.</p><button class="btn" onclick="openSettings()">Zmeniť číslo</button></div>`;
+    return;
+  }
+  const view = ls.get(LS_VIEW, 'type');
+  sub.textContent = groups.length === 1 ? `${groups[0].address} · vyložiť do 6:00` : `Evidenčné číslo ${reg} · vyložiť do 6:00`;
+  const warn = data.articles.map((a) => `<a class="warn" href="https://www.olo.sk/aktuality/${encodeURIComponent(a.slug)}" target="_blank" rel="noopener"><b>Pozor, zmena harmonogramu</b>${esc(a.title)}</a>`).join('');
+  const stale = state.error ? `<div class="stale">Bez spojenia – zobrazené údaje z ${fmtTime(data.fetchedAt)}.</div>` : '';
+  app.innerHTML = `${stale}${warn}
+    <div class="seg" role="tablist">
+      <button role="tab" class="${view === 'type' ? 'on' : ''}" onclick="setView('type')">Podľa druhu</button>
+      <button role="tab" class="${view === 'day' ? 'on' : ''}" onclick="setView('day')">Podľa dní</button>
+    </div>
+    ${view === 'day' ? viewByDay(groups) : viewByType(groups)}
+    <div class="foot"><span>Platí do 31. 12. ${today().getUTCFullYear()} · načítané ${fmtTime(data.fetchedAt)}</span>
+      <button class="btn" onclick="downloadIcs()" title="Stiahne termíny do kalendára s pripomienkou večer pred odvozom">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16M12 14v4M10 16h4"/></svg>Do kalendára</button></div>`;
+}
+
+function renderSetup() {
+  sub.textContent = 'OLO Bratislava';
+  const cur = ls.get(LS_REG) || '';
+  app.innerHTML = `<form class="msg" id="setup">
+    <label for="reg">Evidenčné číslo</label>
+    <input id="reg" inputmode="numeric" autocomplete="off" placeholder="123456" value="${esc(cur)}">
+    <p class="hint">Nájdete ho na nádobe alebo na faktúre od OLO. Uloží sa len v tomto telefóne.</p>
+    <div id="regErr" class="err" style="color:var(--danger);font-size:13px;margin:-6px 0 10px"></div>
+    <button class="btn primary" type="submit">Zobraziť odvozy</button>
+    ${cur ? '<button class="btn" type="button" onclick="render()" style="margin-left:6px">Zrušiť</button>' : ''}
+  </form>`;
+  const inp = document.getElementById('reg');
+  const err = document.getElementById('regErr');
+  inp.addEventListener('input', () => { err.textContent = ''; });
+  document.getElementById('setup').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = inp.value.replace(/\s+/g, '');
+    if (!/^\d{3,12}$/.test(v)) { err.textContent = 'Zadajte evidenčné číslo – len číslice.'; inp.focus(); return; }
+    ls.set(LS_REG, v);
+    state = { data: state.data && state.data.reg === v ? state.data : null, error: null, loading: false };
+    render();
+    refresh();
+  });
+  if (!cur) inp.focus();
+}
+
+function setView(v) { ls.set(LS_VIEW, v); render(); }
+function openSettings() { renderSetup(); }
+
+async function refresh() {
+  const reg = ls.get(LS_REG);
+  if (!reg || state.loading) return;
+  state.loading = true;
+  render();
+  try {
+    const data = await load(reg);
+    ls.set(LS_DATA, data);
+    state = { data, error: null, loading: false };
+  } catch (e) {
+    state.loading = false;
+    state.error = navigator.onLine === false ? 'ste offline' : (e.message || String(e));
+  }
+  render();
+}
+
+/* ------------------------------------------------------------------ kalendár (.ics) */
+function downloadIcs() {
+  const data = state.data;
+  if (!data) return;
+  const days = new Map();
+  for (const g of build(data)) for (const it of g.items) for (const d of it.dates) {
+    const k = d.getTime();
+    if (!days.has(k)) days.set(k, { d, names: [], addr: g.address });
+    days.get(k).names.push(it.type.wasteTitle + (it.bag ? ' (vrecia)' : ''));
+  }
+  const ymd = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const icsEsc = (s) => s.replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//odvoz-odpadu//SK', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Odvoz odpadu'];
+  for (const { d, names, addr } of [...days.values()].sort((a, b) => a.d - b.d)) {
+    lines.push('BEGIN:VEVENT', `UID:olo-${data.reg}-${ymd(d)}@odvoz-odpadu`, `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(addDays(d, 1))}`,
+      `SUMMARY:${icsEsc('Odvoz: ' + names.join(', '))}`,
+      `DESCRIPTION:${icsEsc(`${addr}\nNádoby a vrecia vyložte do 6:00.`)}`, 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc('Zajtra odvoz: ' + names.join(', '))}`, 'TRIGGER:-PT5H', 'END:VALARM',
+      'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  // RFC 5545: riadok najviac 75 bajtov, pokračovanie začína medzerou
+  const enc = new TextEncoder();
+  const fold = (line) => {
+    const out = [];
+    let cur = '', bytes = 0;
+    for (const ch of line) {
+      const n = enc.encode(ch).length;
+      if (bytes + n > (out.length ? 74 : 75)) { out.push(cur); cur = ''; bytes = 0; }
+      cur += ch; bytes += n;
+    }
+    out.push(cur);
+    return out.join('\r\n ');
+  };
+  const blob = new Blob([lines.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `odvoz-odpadu-${today().getUTCFullYear()}.ics`;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ------------------------------------------------------------------ štart */
+btnRefresh.addEventListener('click', () => refresh());
+document.getElementById('btnSettings').addEventListener('click', () => openSettings());
+document.addEventListener('visibilitychange', () => {  // po návrate do appky prepočítať „zajtra“ a obnoviť dáta
+  if (document.visibilityState !== 'visible') return;
+  render();
+  if (state.data && Date.now() - state.data.fetchedAt > 3600000) refresh();
+});
+render();
+refresh();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
