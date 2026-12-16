@@ -118,19 +118,19 @@ const DAY = 86400000;
 
 const Q_SECTION = `query PickupDaysSection($slug: String!) {
   pages(filters: { slug: { eq: $slug } }, locale: "sk") {
-    data { attributes { sections { __typename
+    sections { __typename
       ... on ComponentSectionsPickupDays { containerVolumeKeywordForGarbageBags dataUpdatedAt wasteTypes { wasteType wasteTitle iconType } }
-    } } }
+    }
   }
 }`;
 const Q_PICKUPS = `query PickupDaysByRegistrationNumber($registrationNumber: String!) {
-  pickupDays(filters: { registrationNumber: { eq: $registrationNumber } }) {
-    data { id attributes { registrationNumber address containerVolume frequency wasteType frequencySeason } }
+  pickupDays(filters: { registrationNumber: { eq: $registrationNumber } }, pagination: { limit: -1 }) {
+    registrationNumber address containerVolume frequency wasteType frequencySeason
   }
 }`;
 const Q_ARTICLES = `query PickupDaysChangeArticles($locale: I18NLocaleCode!) {
   articles(filters: { isCurrentChangeInPickupDays: { eq: true } }, sort: "addedAt:desc", pagination: { limit: -1 }, locale: $locale) {
-    data { attributes { slug title } }
+    slug title
   }
 }`;
 
@@ -236,13 +236,15 @@ async function load(reg) {
   const [sec, pick, art] = await Promise.all([
     gql(Q_SECTION, { slug: 'zistite-si-svoj-odvozovy-den' }),
     gql(Q_PICKUPS, { registrationNumber: reg }),
-    gql(Q_ARTICLES, { locale: 'sk' }).catch(() => ({ articles: { data: [] } })),
+    gql(Q_ARTICLES, { locale: 'sk' }).catch(() => ({ articles: [] })),
   ]);
-  const section = sec.pages.data[0].attributes.sections.find((s) => s.__typename === 'ComponentSectionsPickupDays');
+  /* server OLO beží na Strapi 5: odpovede sú ploché polia bez obalu data { attributes } */
+  const page = sec.pages && sec.pages[0];
+  const section = page && page.sections.find((s) => s.__typename === 'ComponentSectionsPickupDays');
   return {
     reg, fetchedAt: Date.now(), section,
-    records: pick.pickupDays.data.map((x) => x.attributes),
-    articles: art.articles.data.map((x) => x.attributes),
+    records: pick.pickupDays,
+    articles: art.articles,
   };
 }
 
