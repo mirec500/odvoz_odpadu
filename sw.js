@@ -1,6 +1,6 @@
 /* Service worker: appka sa otvorí aj bez internetu (zobrazí naposledy načítané údaje).
    Pri zmene súborov zvýšte číslo verzie, aby si telefón stiahol novú verziu. */
-const CACHE = 'odvoz-v1';
+const CACHE = 'odvoz-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', (e) => {
